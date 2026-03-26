@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head('Formulario de Médico - Clínica Médica')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <div th:replace="~{layout/fragments :: header}"></div>
+
+    <main class="container my-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <section class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-success text-white py-3">
+                        <h1 class="h5 mb-0" th:text="${medico.id == null ? 'Registrar Nuevo Médico' : 'Editar Médico'}">Nuevo Médico</h1>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/medicos/guardar}" th:object="${medico}" method="post">
+                            <input type="hidden" th:field="*{id}" />
+
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label for="nombre" class="form-label fw-bold">Nombre <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nombre" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''" placeholder="Ej: Ana">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error de nombre</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="apellidos" class="form-label fw-bold">Apellidos <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="apellidos" th:field="*{apellidos}" th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid' : ''" placeholder="Ej: García López">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}">Error de apellidos</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="especialidad" class="form-label fw-bold">Especialidad <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="especialidad" th:field="*{especialidad}" th:classappend="${#fields.hasErrors('especialidad')} ? 'is-invalid' : ''" placeholder="Ej: Pediatría">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('especialidad')}" th:errors="*{especialidad}">Error de especialidad</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="numeroColegiado" class="form-label fw-bold">Nº de Colegiado <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="numeroColegiado" th:field="*{numeroColegiado}" th:classappend="${#fields.hasErrors('numeroColegiado')} ? 'is-invalid' : ''" placeholder="Ej: 282812345">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('numeroColegiado')}" th:errors="*{numeroColegiado}">Error de nº colegiado</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+                            
+                            <div class="d-flex justify-content-end gap-3 flex-wrap">
+                                <a th:href="@{/medicos}" class="btn btn-outline-secondary px-4">Cancelar</a>
+                                <button type="submit" class="btn btn-success px-5 shadow-sm">
+                                    <i class="bi bi-save me-1"></i> Guardar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div th:replace="~{layout/fragments :: footer}"></div>
+</body>
+</html>

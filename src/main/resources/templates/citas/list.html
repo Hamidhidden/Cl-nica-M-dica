@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head('Lista de Citas - Clínica Médica')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <!-- Header -->
+    <div th:replace="~{layout/fragments :: header}"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5 flex-grow-1">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+            <h1 class="h2 text-warning text-darken-3 mb-3 mb-md-0"><i class="bi bi-calendar-check text-dark"></i> <span class="text-dark">Gestión de Citas</span></h1>
+            <a th:href="@{/citas/nuevo}" class="btn btn-warning shadow-sm text-dark"><i class="bi bi-calendar-plus"></i> Nueva Cita</a>
+        </div>
+
+        <section class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="ps-4">ID</th>
+                                <th>Fecha y Hora</th>
+                                <th>Motivo</th>
+                                <th>Estado</th>
+                                <th>Paciente</th>
+                                <th>Médico</th>
+                                <th class="text-end pe-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cita : ${citas}">
+                                <td class="ps-4" th:text="${cita.id}">1</td>
+                                <td class="fw-bold" th:text="${#temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
+                                <td th:text="${cita.motivo}">Revisión general</td>
+                                <td>
+                                    <span th:if="${cita.estado.name() == 'PENDIENTE'}" class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> PENDIENTE</span>
+                                    <span th:if="${cita.estado.name() == 'COMPLETADA'}" class="badge bg-success"><i class="bi bi-check-circle"></i> COMPLETADA</span>
+                                    <span th:if="${cita.estado.name() == 'CANCELADA'}" class="badge bg-danger"><i class="bi bi-x-circle"></i> CANCELADA</span>
+                                </td>
+                                <td>
+                                    <span class="d-block fw-bold" th:text="${cita.paciente.nombre + ' ' + cita.paciente.apellidos}">Juan</span>
+                                    <small class="text-muted" th:text="${cita.paciente.dni}">12345678A</small>
+                                </td>
+                                <td>
+                                    <span class="d-block" th:text="${cita.medico.nombre + ' ' + cita.medico.apellidos}">Ana</span>
+                                    <small class="text-primary" th:text="${cita.medico.especialidad}">Cardiología</small>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group" role="group">
+                                        <a th:href="@{/citas/editar/{id}(id=${cita.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+                                        <a th:href="@{/citas/eliminar/{id}(id=${cita.id})}" class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de cancelar / eliminar esta cita?');"><i class="bi bi-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(citas)}">
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x fs-1 d-block mb-3"></i>
+                                    No hay citas programadas en el sistema.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{layout/fragments :: footer}"></div>
+</body>
+</html>

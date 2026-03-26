@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head('Programar Cita - Clínica Médica')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <div th:replace="~{layout/fragments :: header}"></div>
+
+    <main class="container my-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <section class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-warning text-dark py-3">
+                        <h1 class="h5 mb-0" th:text="${cita.id == null ? 'Programar Nueva Cita' : 'Editar Cita'}">Nueva Cita</h1>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/citas/guardar}" th:object="${cita}" method="post">
+                            <input type="hidden" th:field="*{id}" />
+
+                            <div class="row g-4">
+                                <!-- Selección de Paciente -->
+                                <div class="col-md-6">
+                                    <label for="paciente" class="form-label fw-bold">Paciente <span class="text-danger">*</span></label>
+                                    <select id="paciente" class="form-select" th:field="*{paciente}" th:classappend="${#fields.hasErrors('paciente')} ? 'is-invalid' : ''">
+                                        <option value="">-- Seleccione un Paciente --</option>
+                                        <option th:each="pac : ${pacientes}" th:value="${pac.id}" th:text="${pac.nombre + ' ' + pac.apellidos + ' (DNI: ' + pac.dni + ')'}"></option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('paciente')}" th:errors="*{paciente}">Debe seleccionar un paciente</div>
+                                </div>
+
+                                <!-- Selección de Médico -->
+                                <div class="col-md-6">
+                                    <label for="medico" class="form-label fw-bold">Médico <span class="text-danger">*</span></label>
+                                    <select id="medico" class="form-select" th:field="*{medico}" th:classappend="${#fields.hasErrors('medico')} ? 'is-invalid' : ''">
+                                        <option value="">-- Seleccione un Médico --</option>
+                                        <option th:each="med : ${medicos}" th:value="${med.id}" th:text="${med.especialidad + ' - ' + med.nombre + ' ' + med.apellidos}"></option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('medico')}" th:errors="*{medico}">Debe seleccionar un médico</div>
+                                </div>
+
+                                <!-- Fecha y Hora -->
+                                <div class="col-md-6">
+                                    <label for="fechaHora" class="form-label fw-bold">Fecha y Hora <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" class="form-control" id="fechaHora" th:field="*{fechaHora}" th:classappend="${#fields.hasErrors('fechaHora')} ? 'is-invalid' : ''">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('fechaHora')}" th:errors="*{fechaHora}">La fecha y hora son obligatorias.</div>
+                                </div>
+
+                                <!-- Estado -->
+                                <div class="col-md-6">
+                                    <label for="estado" class="form-label fw-bold">Estado de la Cita</label>
+                                    <select id="estado" class="form-select" th:field="*{estado}">
+                                        <option th:each="est : ${T(com.proyecto.clinica.model.EstadoCita).values()}" 
+                                                th:value="${est}" 
+                                                th:text="${est.name()}">PENDIENTE</option>
+                                    </select>
+                                </div>
+
+                                <!-- Motivo -->
+                                <div class="col-12">
+                                    <label for="motivo" class="form-label fw-bold">Motivo de la Consulta <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="motivo" rows="3" th:field="*{motivo}" th:classappend="${#fields.hasErrors('motivo')} ? 'is-invalid' : ''" placeholder="Describa brevemente el motivo..."></textarea>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">El motivo es obligatorio.</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+                            
+                            <div class="d-flex justify-content-end gap-3 flex-wrap">
+                                <a th:href="@{/citas}" class="btn btn-outline-secondary px-4">Cancelar</a>
+                                <button type="submit" class="btn btn-warning px-5 shadow-sm text-dark">
+                                    <i class="bi bi-save me-1"></i> Guardar Cita
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div th:replace="~{layout/fragments :: footer}"></div>
+</body>
+</html>
