@@ -2,6 +2,7 @@ package com.proyecto.clinica.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.util.List;
 
@@ -25,8 +26,20 @@ public class Medico {
     @NotBlank(message = "El número de colegiado es obligatorio")
     private String numeroColegiado;
 
+    @Column(columnDefinition = "LONGTEXT")
+    private String foto;
+
+    @JsonIgnore
     @OneToMany(mappedBy = "medico", cascade = CascadeType.ALL)
     private List<Cita> citas;
+
+    public String getFoto() {
+        return foto;
+    }
+
+    public void setFoto(String foto) {
+        this.foto = foto;
+    }
 
     public Medico() {
     }
