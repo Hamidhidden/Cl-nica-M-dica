@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head('Panel del Médico')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <!-- Header -->
+    <div th:replace="~{layout/fragments :: header}"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5 flex-grow-1">
+        <!-- Dashboard Header -->
+        <div class="row align-items-center mb-5">
+            <div class="col-md-8">
+                <h1 class="h2 fw-bold text-dark">
+                    <i class="bi bi-hospital text-primary"></i> 
+                    Hola, Dr. <span th:text="${medico.nombre}">Nombre</span>
+                </h1>
+                <p class="text-muted mb-0">Gestión de consultas para hoy, <span th:text="${#temporals.format(#temporals.createNow(), 'EEEE dd MMMM')}">Hoy</span></p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="badge bg-primary px-3 py-2" th:text="${medico.especialidad}">Especialidad</span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Today's Appointments -->
+            <div class="col-lg-7">
+                <div class="card glass-panel h-100 p-0 border-0">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between">
+                        <h5 class="fw-bold"><i class="bi bi-clock-history"></i> Agenda para Hoy</h5>
+                        <span class="badge bg-primary" th:text="${#lists.size(todayCitas)} + ' Citas'">0</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div th:if="${#lists.isEmpty(todayCitas)}" class="text-center py-5 text-muted">
+                            <i class="bi bi-emoji-smile fs-1"></i>
+                            <p class="mt-2">No hay citas programadas para hoy.</p>
+                        </div>
+                        
+                        <div class="list-group list-group-flush" th:each="cita : ${todayCitas}">
+                            <div class="list-group-item bg-transparent border-0 mb-3 p-3 shadow-sm rounded-4 bg-white d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3 text-center px-2 py-1 bg-light rounded-3">
+                                        <span class="d-block fw-bold text-primary" th:text="${#temporals.format(cita.fechaHora, 'HH:mm')}">10:00</span>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold" th:text="${cita.paciente.nombre + ' ' + cita.paciente.apellidos}">Paciente</h6>
+                                        <small class="text-muted" th:text="${cita.motivo}">Motivo</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge me-3" th:classappend="${cita.estado.name() == 'COMPLETADA' ? 'bg-success' : 'bg-warning text-dark'}" th:text="${cita.estado}">--</span>
+                                    <div class="btn-group">
+                                        <button th:if="${cita.estado.name() != 'COMPLETADA'}" class="btn btn-sm btn-success" th:onclick="'markComplete(' + ${cita.id} + ')'" title="Completar"><i class="bi bi-check-lg"></i></button>
+                                        <a th:href="@{/pacientes/perfil/{id}(id=${cita.paciente.id})}" class="btn btn-sm btn-outline-primary" title="Ver Perfil/Notas"><i class="bi bi-journal-text"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Column -->
+            <div class="col-lg-5">
+                <!-- Upcoming Pending -->
+                <div class="card glass-panel mb-4 p-0 border-0">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4">
+                        <h5 class="fw-bold"><i class="bi bi-calendar-event"></i> Próximas Pendientes</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div th:each="cita : ${pendingCitas}" class="mb-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-primary d-block fw-bold" th:text="${#temporals.format(cita.fechaHora, 'dd/MM HH:mm')}">01/01</small>
+                                <span class="fw-bold small" th:text="${cita.paciente.nombre + ' ' + cita.paciente.apellidos}">--</span>
+                            </div>
+                            <a th:href="@{/citas/editar/{id}(id=${cita.id})}" class="btn btn-link btn-sm text-decoration-none">Ver</a>
+                        </div>
+                        <div th:if="${#lists.isEmpty(pendingCitas)}" class="text-center text-muted py-3">Sin citas pendientes próximas.</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions / Stats -->
+                <div class="card bg-primary text-white p-4 rounded-4 shadow-sm border-0">
+                    <h5 class="fw-bold mb-4">Acciones Rápidas</h5>
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/citas/nuevo}" class="btn btn-light fw-bold"><i class="bi bi-plus-circle-fill"></i> Nueva Cita</a>
+                        <a th:href="@{/pacientes}" class="btn btn-outline-light"><i class="bi bi-people-fill"></i> Buscar Paciente</a>
+                        <a th:href="@{/dashboard}" class="btn btn-outline-light"><i class="bi bi-graph-up"></i> Mis Estadísticas</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{layout/fragments :: footer}"></div>
+
+    <script th:inline="javascript">
+        function markComplete(id) {
+            if (!confirm('¿Marcar cita como completada?')) return;
+            fetch(`/api/citas/${id}/complete`, { method: 'POST' })
+                .then(res => {
+                    if (res.ok) window.location.reload();
+                    else alert('Error al completar la cita');
+                });
+        }
+    </script>
+</body>
+</html>

@@ -8,15 +8,61 @@
     <!-- Main Content -->
     <main class="container my-5 flex-grow-1">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
-            <h1 class="h2 text-warning text-darken-3 mb-3 mb-md-0"><i class="bi bi-calendar-check text-dark"></i> <span class="text-dark">Gestión de Citas</span></h1>
-            <a th:href="@{/citas/nuevo}" class="btn btn-warning shadow-sm text-dark"><i class="bi bi-calendar-plus"></i> Nueva Cita</a>
+            <h1 class="h2 text-dark mb-3 mb-md-0"><i class="bi bi-calendar-check-fill text-primary"></i> Gestión de Citas</h1>
+            <a th:href="@{/citas/nuevo}" class="btn btn-primary shadow-sm"><i class="bi bi-calendar-plus"></i> Nueva Cita</a>
         </div>
 
+        <!-- Advanced Search & Filters -->
+        <section class="glass-panel p-4 mb-4">
+            <div class="row g-3">
+                <!-- Search Box -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-bold small text-uppercase">Búsqueda en Tiempo Real</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                        <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Paciente, médico o DNI...">
+                    </div>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label fw-bold small text-uppercase">Estado</label>
+                    <select id="statusFilter" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option th:each="estado : ${estados}" th:value="${estado}" th:text="${estado}">PENDIENTE</option>
+                    </select>
+                </div>
+
+                <!-- Specialty Filter -->
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label fw-bold small text-uppercase">Especialidad</label>
+                    <select id="specialtyFilter" class="form-select">
+                        <option value="">Todas</option>
+                        <option th:each="esp : ${especialidades}" th:value="${esp}" th:text="${esp}">Cardiología</option>
+                    </select>
+                </div>
+
+                <!-- Date Range -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-bold small text-uppercase">Rango de Fechas</label>
+                    <div class="input-group">
+                        <input type="datetime-local" id="startDate" class="form-control" placeholder="Desde">
+                        <span class="input-group-text">a</span>
+                        <input type="datetime-local" id="endDate" class="form-control" placeholder="Hasta">
+                        <button class="btn btn-outline-secondary" type="button" id="clearFilters" title="Limpiar Filtros">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Appointments Table -->
         <section class="card shadow-sm border-0">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle mb-0">
-                        <thead class="table-dark">
+                    <table class="table table-hover align-middle mb-0" id="appointmentsTable">
+                        <thead>
                             <tr>
                                 <th class="ps-4">ID</th>
                                 <th>Fecha y Hora</th>
@@ -24,16 +70,18 @@
                                 <th>Estado</th>
                                 <th>Paciente</th>
                                 <th>Médico</th>
-                                <th class="text-end pe-4">Acciones</th>
+                                <th class="text-end pe-4 text-nowrap">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr th:each="cita : ${citas}">
+                        <tbody id="tableBody">
+                            <!-- Data will be injected here via JavaScript -->
+                            <tr th:each="cita : ${citas}" class="initial-row">
                                 <td class="ps-4" th:text="${cita.id}">1</td>
                                 <td class="fw-bold" th:text="${#temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</td>
                                 <td th:text="${cita.motivo}">Revisión general</td>
                                 <td>
                                     <span th:if="${cita.estado.name() == 'PENDIENTE'}" class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> PENDIENTE</span>
+                                    <span th:if="${cita.estado.name() == 'CONFIRMADA'}" class="badge bg-primary"><i class="bi bi-check-all"></i> CONFIRMADA</span>
                                     <span th:if="${cita.estado.name() == 'COMPLETADA'}" class="badge bg-success"><i class="bi bi-check-circle"></i> COMPLETADA</span>
                                     <span th:if="${cita.estado.name() == 'CANCELADA'}" class="badge bg-danger"><i class="bi bi-x-circle"></i> CANCELADA</span>
                                 </td>
@@ -48,18 +96,17 @@
                                 <td class="text-end pe-4">
                                     <div class="btn-group" role="group">
                                         <a th:href="@{/citas/editar/{id}(id=${cita.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
-                                        <a th:href="@{/citas/eliminar/{id}(id=${cita.id})}" class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de cancelar / eliminar esta cita?');"><i class="bi bi-trash"></i></a>
+                                        <a th:href="@{/citas/eliminar/{id}(id=${cita.id})}" class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="return confirm('¿Estás seguro?');"><i class="bi bi-trash"></i></a>
                                     </div>
-                                </td>
-                            </tr>
-                            <tr th:if="${#lists.isEmpty(citas)}">
-                                <td colspan="7" class="text-center py-5 text-muted">
-                                    <i class="bi bi-calendar-x fs-1 d-block mb-3"></i>
-                                    No hay citas programadas en el sistema.
                                 </td>
                             </tr>
                         </tbody>
                     </table>
+                    <!-- Empty State -->
+                    <div id="noResults" class="text-center py-5 text-muted d-none">
+                        <i class="bi bi-search fs-1 d-block mb-3"></i>
+                        No se encontraron citas que coincidan con los filtros.
+                    </div>
                 </div>
             </div>
         </section>
@@ -67,5 +114,100 @@
 
     <!-- Footer -->
     <div th:replace="~{layout/fragments :: footer}"></div>
+
+    <!-- AJAX Search Script -->
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const tableBody = document.getElementById('tableBody');
+            const noResults = document.getElementById('noResults');
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            const specialtyFilter = document.getElementById('specialtyFilter');
+            const startDate = document.getElementById('startDate');
+            const endDate = document.getElementById('endDate');
+            const clearBtn = document.getElementById('clearFilters');
+
+            let debounceTimer;
+
+            function fetchCitas() {
+                const params = new URLSearchParams({
+                    search: searchInput.value,
+                    estado: statusFilter.value,
+                    especialidad: specialtyFilter.value,
+                    start: startDate.value ? new Date(startDate.value).toISOString() : '',
+                    end: endDate.value ? new Date(endDate.value).toISOString() : ''
+                });
+
+                fetch(`/api/citas?${params.toString()}`)
+                    .then(response => response.json())
+                    .then(data => renderTable(data))
+                    .catch(err => console.error('Error fetching data:', err));
+            }
+
+            function renderTable(citas) {
+                tableBody.innerHTML = '';
+                if (citas.length === 0) {
+                    noResults.classList.remove('d-none');
+                    return;
+                }
+                noResults.classList.add('d-none');
+
+                citas.forEach(cita => {
+                    const date = new Date(cita.fechaHora);
+                    const formattedDate = date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    
+                    let badgeClass = 'bg-warning text-dark';
+                    let icon = 'bi-hourglass-split';
+                    if (cita.estado === 'COMPLETADA') { badgeClass = 'bg-success'; icon = 'bi-check-circle'; }
+                    if (cita.estado === 'CANCELADA') { badgeClass = 'bg-danger'; icon = 'bi-x-circle'; }
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="ps-4">${cita.id}</td>
+                        <td class="fw-bold">${formattedDate}</td>
+                        <td>${cita.motivo}</td>
+                        <td>
+                            <span class="badge ${badgeClass}"><i class="bi ${icon}"></i> ${cita.estado}</span>
+                        </td>
+                        <td>
+                            <span class="d-block fw-bold">${cita.paciente.nombre} ${cita.paciente.apellidos}</span>
+                            <small class="text-muted">${cita.paciente.dni}</small>
+                        </td>
+                        <td>
+                            <span class="d-block">${cita.medico.nombre} ${cita.medico.apellidos}</span>
+                            <small class="text-primary">${cita.medico.especialidad}</small>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="btn-group" role="group">
+                                <a href="/citas/editar/${cita.id}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <a href="/citas/eliminar/${cita.id}" class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="return confirm('¿Estás seguro?');"><i class="bi bi-trash"></i></a>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            function debouncedFetch() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(fetchCitas, 300);
+            }
+
+            searchInput.addEventListener('input', debouncedFetch);
+            statusFilter.addEventListener('change', fetchCitas);
+            specialtyFilter.addEventListener('change', fetchCitas);
+            startDate.addEventListener('change', fetchCitas);
+            endDate.addEventListener('change', fetchCitas);
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                statusFilter.value = '';
+                specialtyFilter.value = '';
+                startDate.value = '';
+                endDate.value = '';
+                fetchCitas();
+            });
+        });
+    </script>
 </body>
 </html>

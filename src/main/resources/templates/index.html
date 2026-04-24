@@ -6,23 +6,41 @@
     <div th:replace="~{layout/fragments :: header}"></div>
 
     <!-- Main Content -->
-    <main class="container my-5 flex-grow-1 d-flex flex-column justify-content-center">
-        <section class="p-5 text-center bg-white rounded shadow-sm">
+    <main class="container my-auto flex-grow-1 d-flex align-items-center justify-content-center py-5">
+        <section class="glass-panel p-5 text-center w-100" style="max-width: 900px;">
             <article>
-                <h1 class="display-4 text-primary fw-bold mb-3"><i class="bi bi-heart-pulse"></i> Bienvenido a la Clínica Médica</h1>
-                <p class="lead text-secondary">Sistema integral para la gestión ágil de pacientes, especialistas y citas.</p>
-                <hr class="my-4">
-                <p class="text-muted">Selecciona una de las opciones a continuación para empezar a administrar el sistema.</p>
-                <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
-                    <a th:href="@{/pacientes}" class="btn btn-outline-primary btn-lg p-3 px-4 rounded-3 shadow-sm" style="min-width: 200px;">
-                        <i class="bi bi-person h3 d-block mb-2"></i> <span>Gestión de Pacientes</span>
-                    </a>
-                    <a th:href="@{/medicos}" class="btn btn-outline-success btn-lg p-3 px-4 rounded-3 shadow-sm" style="min-width: 200px;">
-                        <i class="bi bi-file-medical h3 d-block mb-2"></i> <span>Gestión de Médicos</span>
-                    </a>
-                    <a th:href="@{/citas}" class="btn btn-outline-warning btn-lg p-3 px-4 rounded-3 shadow-sm text-dark" style="min-width: 200px;">
-                        <i class="bi bi-calendar-check h3 d-block mb-2"></i> <span>Gestión de Citas</span>
-                    </a>
+                <div class="mb-4">
+                    <i class="bi bi-heart-pulse-fill text-primary display-1"></i>
+                </div>
+                <h1 class="display-5 fw-bold mb-3">Panel de Gestión Integral</h1>
+                <p class="lead text-secondary mb-5">Administra citas, pacientes y especialistas desde un solo lugar.</p>
+                
+                <div class="row g-4 justify-content-center">
+                    <div class="col-md-4">
+                        <a th:href="@{/pacientes}" class="card h-100 text-decoration-none p-4 d-flex flex-column align-items-center bg-white border-0 shadow-sm">
+                            <i class="bi bi-people-fill text-primary display-4 mb-3"></i>
+                            <h3 class="h5 fw-bold text-dark">Pacientes</h3>
+                            <p class="small text-muted mb-0">Gestión de expedientes y datos personales.</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a th:href="@{/medicos}" class="card h-100 text-decoration-none p-4 d-flex flex-column align-items-center bg-white border-0 shadow-sm">
+                            <i class="bi bi-person-badge-fill text-success display-4 mb-3"></i>
+                            <h3 class="h5 fw-bold text-dark">Especialistas</h3>
+                            <p class="small text-muted mb-0">Control de cuadro médico y especialidades.</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a th:href="@{/citas}" class="card h-100 text-decoration-none p-4 d-flex flex-column align-items-center bg-white border-0 shadow-sm">
+                            <i class="bi bi-calendar2-check-fill text-warning display-4 mb-3"></i>
+                            <h3 class="h5 fw-bold text-dark">Citas Médicas</h3>
+                            <p class="small text-muted mb-0">Agenda y seguimiento de consultas.</p>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mt-5 pt-4 border-top">
+                    <p class="text-muted small italic">Sistema de Gestión de Citas Médicas integrativo, diseñado para pacientes y médicos.</p>
                 </div>
             </article>
         </section>

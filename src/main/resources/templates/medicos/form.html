@@ -12,18 +12,31 @@
                         <h1 class="h5 mb-0" th:text="${medico.id == null ? 'Registrar Nuevo Médico' : 'Editar Médico'}">Nuevo Médico</h1>
                     </div>
                     <div class="card-body p-4 p-md-5">
-                        <form th:action="@{/medicos/guardar}" th:object="${medico}" method="post">
+                        <form th:action="@{/medicos/guardar}" th:object="${medico}" method="post" enctype="multipart/form-data">
                             <input type="hidden" th:field="*{id}" />
+
+                            <!-- Avatar Upload Section -->
+                            <div class="text-center mb-5">
+                                <div class="position-relative d-inline-block">
+                                    <img id="avatarPreview" th:src="*{foto != null ? foto : 'https://ui-avatars.com/api/?name=' + nombre + '+' + apellidos + '&background=random&size=150'}" 
+                                         class="rounded-circle shadow-sm border p-1" style="width: 150px; height: 150px; object-fit: cover;">
+                                    <label for="fotoFile" class="btn btn-success rounded-circle position-absolute bottom-0 end-0 p-2 shadow" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-camera-fill"></i>
+                                    </label>
+                                    <input type="file" id="fotoFile" name="fotoFile" class="d-none" accept="image/*" onchange="previewImage(this)">
+                                </div>
+                                <p class="text-muted small mt-2">Imagen de perfil (JPG, PNG, máx. 2MB)</p>
+                            </div>
 
                             <div class="row g-4">
                                 <div class="col-md-6">
                                     <label for="nombre" class="form-label fw-bold">Nombre <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="nombre" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''" placeholder="Ej: Ana">
+                                    <input type="text" class="form-control" id="nombre" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''" placeholder="Ej: ANA">
                                     <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error de nombre</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="apellidos" class="form-label fw-bold">Apellidos <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="apellidos" th:field="*{apellidos}" th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid' : ''" placeholder="Ej: García López">
+                                    <input type="text" class="form-control" id="apellidos" th:field="*{apellidos}" th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid' : ''" placeholder="Ej: DE ARMAS">
                                     <div class="invalid-feedback" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}">Error de apellidos</div>
                                 </div>
                                 <div class="col-md-6">
@@ -54,5 +67,17 @@
     </main>
 
     <div th:replace="~{layout/fragments :: footer}"></div>
+
+    <script th:inline="javascript">
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('avatarPreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
 </body>
 </html>

@@ -28,13 +28,32 @@
                         </thead>
                         <tbody>
                             <tr th:each="medico : ${medicos}">
-                                <td class="ps-4" th:text="${medico.id}">1</td>
-                                <td th:text="${medico.nombre}">Ana</td>
-                                <td th:text="${medico.apellidos}">García</td>
+                                <td class="ps-4">
+                                    <img th:src="${medico.foto != null ? medico.foto : 'https://ui-avatars.com/api/?name=' + medico.nombre + '+' + medico.apellidos + '&background=random&size=32'}" 
+                                         class="rounded-circle me-2 border" style="width: 32px; height: 32px; object-fit: cover;">
+                                    <span th:text="${medico.id}">1</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/medicos/dashboard/{id}(id=${medico.id})}" 
+                                       class="hover-interactive hover-interactive-success" 
+                                       data-bs-toggle="tooltip" 
+                                       title="Ver panel de trabajo">
+                                       <span th:text="${medico.nombre}">ANA</span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <a th:href="@{/medicos/dashboard/{id}(id=${medico.id})}" 
+                                       class="hover-interactive hover-interactive-success" 
+                                       data-bs-toggle="tooltip" 
+                                       title="Ver panel de trabajo">
+                                       <span th:text="${medico.apellidos}">DE ARMAS</span>
+                                    </a>
+                                </td>
                                 <td th:text="${medico.especialidad}">Cardiología</td>
                                 <td><span class="badge bg-secondary" th:text="${medico.numeroColegiado}">12345</span></td>
                                 <td class="text-end pe-4">
                                     <div class="btn-group" role="group">
+                                        <a th:href="@{/medicos/dashboard/{id}(id=${medico.id})}" class="btn btn-sm btn-outline-primary" title="Panel de Trabajo"><i class="bi bi-speedometer2"></i></a>
                                         <a th:href="@{/medicos/editar/{id}(id=${medico.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
                                         <a th:href="@{/medicos/eliminar/{id}(id=${medico.id})}" class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de eliminar este médico?');"><i class="bi bi-trash"></i></a>
                                     </div>

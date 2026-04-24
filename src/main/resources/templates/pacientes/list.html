@@ -29,14 +29,33 @@
                         </thead>
                         <tbody>
                             <tr th:each="paciente : ${pacientes}">
-                                <td class="ps-4" th:text="${paciente.id}">1</td>
-                                <td th:text="${paciente.nombre}">Juan</td>
-                                <td th:text="${paciente.apellidos}">Pérez</td>
-                                <td th:text="${paciente.dni}">12345678A</td>
-                                <td th:text="${paciente.email}">juan@example.com</td>
-                                <td th:text="${paciente.telefono}">555-1234</td>
+                                <td class="ps-4">
+                                    <img th:src="${paciente.foto != null ? paciente.foto : 'https://ui-avatars.com/api/?name=' + paciente.nombre + '+' + paciente.apellidos + '&background=random&size=32'}" 
+                                         class="rounded-circle me-2 border" style="width: 32px; height: 32px; object-fit: cover;">
+                                    <span th:text="${paciente.id}">1</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/pacientes/perfil/{id}(id=${paciente.id})}" 
+                                       class="hover-interactive" 
+                                       data-bs-toggle="tooltip" 
+                                       title="Ver perfil completo">
+                                       <span th:text="${paciente.nombre}">Hamid</span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <a th:href="@{/pacientes/perfil/{id}(id=${paciente.id})}" 
+                                       class="hover-interactive" 
+                                       data-bs-toggle="tooltip" 
+                                       title="Ver perfil completo">
+                                       <span th:text="${paciente.apellidos}">Kamalvand</span>
+                                    </a>
+                                </td>
+                                <td th:text="${paciente.dni}">Z1616839J</td>
+                                <td th:text="${paciente.email}">hamidkamalvand12@gmail.com</td>
+                                <td th:text="${paciente.telefono}">645747718</td>
                                 <td class="text-end pe-4">
                                     <div class="btn-group" role="group">
+                                        <a th:href="@{/pacientes/perfil/{id}(id=${paciente.id})}" class="btn btn-sm btn-outline-primary" title="Ver Perfil"><i class="bi bi-eye-fill"></i></a>
                                         <a th:href="@{/pacientes/editar/{id}(id=${paciente.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
                                         <a th:href="@{/pacientes/eliminar/{id}(id=${paciente.id})}" class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de eliminar este paciente de forma permanente?');"><i class="bi bi-trash"></i></a>
                                     </div>

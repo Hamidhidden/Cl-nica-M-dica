@@ -12,34 +12,47 @@
                         <h1 class="h5 mb-0" th:text="${paciente.id == null ? 'Registrar Nuevo Paciente' : 'Editar Paciente'}">Nuevo Paciente</h1>
                     </div>
                     <div class="card-body p-4 p-md-5">
-                        <form th:action="@{/pacientes/guardar}" th:object="${paciente}" method="post">
+                        <form th:action="@{/pacientes/guardar}" th:object="${paciente}" method="post" enctype="multipart/form-data">
                             <input type="hidden" th:field="*{id}" />
+
+                            <!-- Avatar Upload Section -->
+                            <div class="text-center mb-5">
+                                <div class="position-relative d-inline-block">
+                                    <img id="avatarPreview" th:src="*{foto != null ? foto : 'https://ui-avatars.com/api/?name=' + nombre + '+' + apellidos + '&background=random&size=150'}" 
+                                         class="rounded-circle shadow-sm border p-1" style="width: 150px; height: 150px; object-fit: cover;">
+                                    <label for="fotoFile" class="btn btn-primary rounded-circle position-absolute bottom-0 end-0 p-2 shadow" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-camera-fill"></i>
+                                    </label>
+                                    <input type="file" id="fotoFile" name="fotoFile" class="d-none" accept="image/*" onchange="previewImage(this)">
+                                </div>
+                                <p class="text-muted small mt-2">Imagen de perfil (JPG, PNG, máx. 2MB)</p>
+                            </div>
 
                             <div class="row g-4">
                                 <div class="col-md-6">
                                     <label for="nombre" class="form-label fw-bold">Nombre <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="nombre" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''" placeholder="Ej: Juan">
+                                    <input type="text" class="form-control" id="nombre" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''" placeholder="Ej: Hamid">
                                     <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error de nombre</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="apellidos" class="form-label fw-bold">Apellidos <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="apellidos" th:field="*{apellidos}" th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid' : ''" placeholder="Ej: Pérez Gómez">
+                                    <input type="text" class="form-control" id="apellidos" th:field="*{apellidos}" th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid' : ''" placeholder="Ej: Kamalvand">
                                     <div class="invalid-feedback" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}">Error de apellidos</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="dni" class="form-label fw-bold">DNI / NIE <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="dni" th:field="*{dni}" th:classappend="${#fields.hasErrors('dni')} ? 'is-invalid' : ''" placeholder="Ej: 12345678A">
-                                    <div class="invalid-feedback text-muted mt-1 small" th:if="${!#fields.hasErrors('dni')}">Formato: 8 números y 1 letra mayúscula (ej: 12345678A)</div>
+                                    <input type="text" class="form-control" id="dni" th:field="*{dni}" th:classappend="${#fields.hasErrors('dni')} ? 'is-invalid' : ''" placeholder="Ej: Z1616839J">
+                                    <div class="invalid-feedback text-muted mt-1 small" th:if="${!#fields.hasErrors('dni')}">Formato: 8 números y 1 letra (DNI) o Letra + 7 números + 1 letra (NIE). Ej: Z1616839J</div>
                                     <div class="invalid-feedback" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}">Error de DNI</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="email" class="form-label fw-bold">Correo Electrónico</label>
-                                    <input type="email" class="form-control" id="email" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" placeholder="paciente@correo.com">
+                                    <input type="email" class="form-control" id="email" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" placeholder="hamidkamalvand12@gmail.com">
                                     <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error de email</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="telefono" class="form-label fw-bold">Teléfono de Contacto</label>
-                                    <input type="text" class="form-control" id="telefono" th:field="*{telefono}" placeholder="Ej: 600123456">
+                                    <input type="text" class="form-control" id="telefono" th:field="*{telefono}" placeholder="Ej: 645747718">
                                 </div>
                             </div>
 
@@ -59,5 +72,17 @@
     </main>
 
     <div th:replace="~{layout/fragments :: footer}"></div>
+
+    <script th:inline="javascript">
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('avatarPreview').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
 </body>
 </html>

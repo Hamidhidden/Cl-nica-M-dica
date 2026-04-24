@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="~{layout/fragments :: head('Calendario de Citas - Clínica Médica')}"></div>
+    <!-- FullCalendar CSS -->
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+    <style>
+        #calendar-container {
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .fc-event {
+            cursor: pointer;
+            border: none !important;
+            padding: 2px 5px;
+        }
+        .fc-toolbar-title {
+            font-size: 1.5rem !important;
+            font-weight: bold;
+        }
+        .fc-button-primary {
+            background-color: var(--primary-color) !important;
+            border: none !important;
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 0.85rem;
+        }
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <!-- Header -->
+    <div th:replace="~{layout/fragments :: header}"></div>
+
+    <!-- Main Content -->
+    <main class="container-fluid my-5 px-md-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+            <h1 class="h2 text-dark mb-3 mb-md-0"><i class="bi bi-calendar3 text-primary"></i> Calendario Programado</h1>
+            <div class="btn-group shadow-sm">
+                <a th:href="@{/citas}" class="btn btn-outline-primary"><i class="bi bi-list-task"></i> Vista de Tabla</a>
+                <a th:href="@{/citas/nuevo}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva Cita</a>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mb-3 ps-2">
+            <div class="legend-item"><div class="legend-color bg-warning"></div> Pendiente</div>
+            <div class="legend-item"><div class="legend-color bg-primary"></div> Confirmada</div>
+            <div class="legend-item"><div class="legend-color bg-success"></div> Completada</div>
+            <div class="legend-item"><div class="legend-color bg-danger"></div> Cancelada</div>
+        </div>
+
+        <section id="calendar-container">
+            <div id='calendar'></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{layout/fragments :: footer}"></div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                locale: 'es',
+                editable: true,
+                droppable: true,
+                selectable: true,
+                eventDisplay: 'block',
+                
+                // Color coding based on status
+                eventDataTransform: function(event) {
+                    if (event.estado === 'PENDIENTE') { event.backgroundColor = '#ffc107'; event.textColor = '#000'; }
+                    else if (event.estado === 'CONFIRMADA') { event.backgroundColor = '#0d6efd'; }
+                    else if (event.estado === 'COMPLETADA') { event.backgroundColor = '#198754'; }
+                    else if (event.estado === 'CANCELADA') { event.backgroundColor = '#dc3545'; }
+                    
+                    event.title = `${event.paciente.nombre} with Dr. ${event.medico.nombre}`;
+                    event.start = event.fechaHora;
+                    return event;
+                },
+
+                // Fetch events from API
+                events: function(fetchInfo, successCallback, failureCallback) {
+                    const start = fetchInfo.startStr;
+                    const end = fetchInfo.endStr;
+                    fetch(`/api/citas?start=${start}&end=${end}`)
+                        .then(response => response.json())
+                        .then(data => successCallback(data))
+                        .catch(err => failureCallback(err));
+                },
+
+                // Drag & Drop Handling
+                eventDrop: function(info) {
+                    const id = info.event.id;
+                    const newDate = info.event.start.toISOString();
+
+                    if (!confirm("¿Está seguro de reprogramar esta cita para el " + info.event.start.toLocaleString() + "?")) {
+                        info.revert();
+                        return;
+                    }
+
+                    fetch(`/api/citas/${id}/reschedule?newDate=${newDate}`, {
+                        method: 'PATCH'
+                    })
+                    .then(response => {
+                        if (!response.ok) throw new Error('Update failed');
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Rescheduled successfully', data);
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        info.revert();
+                        alert('Error al reprogramar la cita.');
+                    });
+                },
+
+                // Click event to see details or edit
+                eventClick: function(info) {
+                    window.location.href = `/citas/editar/${info.event.id}`;
+                },
+
+                dateClick: function(info) {
+                    // Logic for clicking a day to add new appointment could go here
+                }
+            });
+            calendar.render();
+        });
+    </script>
+</body>
+</html>
