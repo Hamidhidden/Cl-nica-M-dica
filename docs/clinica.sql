@@ -7,7 +7,9 @@ CREATE TABLE IF NOT EXISTS paciente (
     apellidos VARCHAR(255) NOT NULL,
     dni VARCHAR(20) NOT NULL,
     email VARCHAR(255),
-    telefono VARCHAR(20)
+    telefono VARCHAR(20),
+    notas TEXT,
+    foto LONGTEXT
 );
 
 CREATE TABLE IF NOT EXISTS medico (
@@ -15,7 +17,8 @@ CREATE TABLE IF NOT EXISTS medico (
     nombre VARCHAR(255) NOT NULL,
     apellidos VARCHAR(255) NOT NULL,
     especialidad VARCHAR(255) NOT NULL,
-    numero_colegiado VARCHAR(50) NOT NULL
+    numero_colegiado VARCHAR(50) NOT NULL,
+    foto LONGTEXT
 );
 
 CREATE TABLE IF NOT EXISTS cita (
@@ -29,15 +32,22 @@ CREATE TABLE IF NOT EXISTS cita (
     FOREIGN KEY (medico_id) REFERENCES medico(id)
 );
 
+CREATE TABLE IF NOT EXISTS notificacion (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    mensaje VARCHAR(500) NOT NULL,
+    fecha DATETIME NOT NULL,
+    leida BOOLEAN DEFAULT FALSE
+);
+
 -- Datos iniciales de prueba
-INSERT INTO paciente (nombre, apellidos, dni, email, telefono) VALUES 
-('Juan', 'Pérez', '12345678A', 'juan@email.com', '600123456'),
-('María', 'Gómez', '87654321B', 'maria@email.com', '600654321');
+INSERT INTO paciente (nombre, apellidos, dni, email, telefono, notas) VALUES 
+('Hamidreza', 'Kamalvand', 'Z1616839J', 'hamid@example.com', '600123456', 'Paciente con alergia al polen.'),
+('Juana', 'De Dios', 'Z3495317N', 'juana@example.com', '600987654', 'Revision anual pendiente.');
 
 INSERT INTO medico (nombre, apellidos, especialidad, numero_colegiado) VALUES 
-('Ana', 'López', 'Medicina General', 'MAD-12345'),
-('Carlos', 'Ruiz', 'Pediatría', 'MAD-54321');
+('Doctor', 'Alfa', 'General', 'DOC-001'),
+('Doctor', 'Beta', 'Cardiología', 'DOC-002');
 
 INSERT INTO cita (fecha_hora, motivo, estado, paciente_id, medico_id) VALUES 
-('2024-12-01 10:00:00', 'Revisión anual', 'PENDIENTE', 1, 1),
-('2024-12-02 11:30:00', 'Vacunación', 'COMPLETADA', 2, 2);
+(NOW(), 'Consulta General', 'PENDIENTE', 1, 1),
+(DATE_ADD(NOW(), INTERVAL 1 DAY), 'Revision Cardiaca', 'CONFIRMADA', 2, 2);
