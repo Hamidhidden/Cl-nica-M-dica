@@ -29,4 +29,8 @@ public class MedicoService {
     public void deleteById(Long id) {
         medicoRepository.deleteById(id);
     }
+
+    public List<String> findAllEspecialidades() {
+        return medicoRepository.findDistinctEspecialidades();
+    }
 }

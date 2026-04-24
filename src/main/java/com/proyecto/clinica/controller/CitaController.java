@@ -27,7 +27,14 @@ public class CitaController {
     @GetMapping
     public String listarCitas(Model model) {
         model.addAttribute("citas", citaService.findAll());
+        model.addAttribute("especialidades", medicoService.findAllEspecialidades());
+        model.addAttribute("estados", com.proyecto.clinica.model.EstadoCita.values());
         return "citas/list";
+    }
+
+    @GetMapping("/calendario")
+    public String verCalendario() {
+        return "citas/calendar";
     }
 
     @GetMapping("/nuevo")
@@ -46,6 +53,7 @@ public class CitaController {
             return "citas/form";
         }
         citaService.save(cita);
+        citaService.notifyStatusChange(cita);
         return "redirect:/citas";
     }
 
