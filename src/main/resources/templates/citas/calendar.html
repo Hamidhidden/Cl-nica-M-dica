@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <div th:replace="~{layout/fragments :: head('Calendario de Citas - Clínica Médica')}"></div>
+    <div th:replace="~{layout/fragments :: head(#{cal.head_title})}"></div>
     <!-- FullCalendar CSS -->
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
     <style>
@@ -45,19 +45,19 @@
     <!-- Main Content -->
     <main class="container-fluid my-5 px-md-5">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
-            <h1 class="h2 text-dark mb-3 mb-md-0"><i class="bi bi-calendar3 text-primary"></i> Calendario Programado</h1>
+            <h1 class="h2 text-dark mb-3 mb-md-0"><i class="bi bi-calendar3 text-primary"></i> <span th:text="#{cal.title}">Calendario Programado</span></h1>
             <div class="btn-group shadow-sm">
-                <a th:href="@{/citas}" class="btn btn-outline-primary"><i class="bi bi-list-task"></i> Vista de Tabla</a>
-                <a th:href="@{/citas/nuevo}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva Cita</a>
+                <a th:href="@{/citas}" class="btn btn-outline-primary"><i class="bi bi-list-task"></i> <span th:text="#{cal.view_table}">Vista de Tabla</span></a>
+                <a th:href="@{/citas/nuevo}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> <span th:text="#{cal.new}">Nueva Cita</span></a>
             </div>
         </div>
 
         <!-- Legend -->
         <div class="mb-3 ps-2">
-            <div class="legend-item"><div class="legend-color bg-warning"></div> Pendiente</div>
-            <div class="legend-item"><div class="legend-color bg-primary"></div> Confirmada</div>
-            <div class="legend-item"><div class="legend-color bg-success"></div> Completada</div>
-            <div class="legend-item"><div class="legend-color bg-danger"></div> Cancelada</div>
+            <div class="legend-item"><div class="legend-color bg-warning"></div> <span th:text="#{cal.legend.pending}">Pendiente</span></div>
+            <div class="legend-item"><div class="legend-color bg-primary"></div> <span th:text="#{cal.legend.confirmed}">Confirmada</span></div>
+            <div class="legend-item"><div class="legend-color bg-success"></div> <span th:text="#{cal.legend.completed}">Completada</span></div>
+            <div class="legend-item"><div class="legend-color bg-danger"></div> <span th:text="#{cal.legend.cancelled}">Cancelada</span></div>
         </div>
 
         <section id="calendar-container">
@@ -78,7 +78,7 @@
                     center: 'title',
                     right: 'dayGridMonth,timeGridWeek,timeGridDay'
                 },
-                locale: 'es',
+                locale: /*[[${#locale.language}]]*/ 'es',
                 editable: true,
                 droppable: true,
                 selectable: true,
@@ -98,9 +98,7 @@
 
                 // Fetch events from API
                 events: function(fetchInfo, successCallback, failureCallback) {
-                    const start = fetchInfo.startStr;
-                    const end = fetchInfo.endStr;
-                    fetch(`/api/citas?start=${start}&end=${end}`)
+                    fetch(`/api/citas`)
                         .then(response => response.json())
                         .then(data => successCallback(data))
                         .catch(err => failureCallback(err));
@@ -111,7 +109,7 @@
                     const id = info.event.id;
                     const newDate = info.event.start.toISOString();
 
-                    if (!confirm("¿Está seguro de reprogramar esta cita para el " + info.event.start.toLocaleString() + "?")) {
+                    if (!confirm([[#{cal.confirm_reschedule}]] + " " + info.event.start.toLocaleString() + "?")) {
                         info.revert();
                         return;
                     }
@@ -129,7 +127,7 @@
                     .catch(err => {
                         console.error(err);
                         info.revert();
-                        alert('Error al reprogramar la cita.');
+                        alert([[#{cal.error_reschedule}]]);
                     });
                 },
 

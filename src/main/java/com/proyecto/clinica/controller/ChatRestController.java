@@ -1,6 +1,7 @@
 package com.proyecto.clinica.controller;
 
 import com.proyecto.clinica.service.AnalyticsService;
+import com.proyecto.clinica.service.CitaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
@@ -13,33 +14,34 @@ public class ChatRestController {
     @Autowired
     private AnalyticsService analyticsService;
 
+    @Autowired
+    private CitaService citaService;
+
     @PostMapping("/ask")
     public Map<String, String> ask(@RequestBody Map<String, String> payload) {
         String message = payload.get("message").toLowerCase().trim();
         String response = "";
 
-        var stats = analyticsService.getDashboardData();
-
-        if (message.contains("hola") || message.contains("hi") || message.contains("سلام") || message.contains("hello")) {
-            response = "¡Hola! Soy tu asistente virtual de la Clínica Médica (puedes hablarme en español, inglés o persا). ¿En qué puedo ayudarte hoy?";
-        } else if (message.equals("si") || message.equals("yes") || message.equals("بله") || message.contains("claro") || message.contains("vale")) {
-            response = "Genial. Hoy tenemos " + stats.getTotalAppointments() + " citas en total en el sistema. ¿Te gustaría ver las estadísticas detalladas en el Dashboard?";
-        } else if (message.contains("cita") || message.contains("appointment") || message.contains("نوبت")) {
-            if (message.contains("cuantas") || message.contains("how many") || message.contains("چند")) {
-                response = "Actualmente hay " + stats.getTotalAppointments() + " citas registradas. " + stats.getPendingAppointments() + " están pendientes.";
+        if (message.contains("hoy") || message.equals("citas hoy")) {
+            var today = citaService.findTodayAppointments();
+            if (today.isEmpty()) {
+                response = "No hay citas programadas para hoy. ¡Un día tranquilo!";
             } else {
-                response = "Las citas se gestionan en la pestaña 'Tabla de Citas'. ¿Quieres que te explique cómo crear una?";
+                StringBuilder sb = new StringBuilder("Para hoy tenemos " + today.size() + " citas: <br>");
+                today.forEach(c -> sb.append("- <b>").append(c.getPaciente().getNombre())
+                                    .append("</b> a las ").append(c.getFechaHora().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")))
+                                    .append("<br>"));
+                response = sb.toString();
             }
-        } else if (message.contains("paciente") || message.contains("patient") || message.contains("بیمار")) {
-            response = "Tenemos " + stats.getTotalPatients() + " pacientes registrados. Puedes verlos todos en la sección de Pacientes.";
-        } else if (message.contains("gracias") || message.contains("thanks") || message.contains("ممنون")) {
-            response = "¡De nada! Estoy aquí para ayudar. ¿Necesitas algo más?";
-        } else if (message.contains("crear") || message.contains("create") || message.contains("ساخت")) {
-            response = "Para crear una cita, ve a 'Gestion de Citas' -> 'Nueva Cita'. Solo necesitas elegir paciente, médico, fecha y motivo.";
-        } else if (message.contains("ayuda") || message.contains("help") || message.contains("کمک")) {
-            response = "Puedo ayudarte con: número de citas, información de pacientes, cómo crear una cita o mostrarte el Dashboard. ¿Qué prefieres?";
+        } else if (message.contains("crear") || message.contains("nueva cita")) {
+            response = "Puedes crear una nueva cita haciendo clic aquí: <a href='/citas/nuevo' class='btn btn-sm btn-link p-0'>Nueva Cita</a>";
+        } else if (message.contains("paciente")) {
+            response = "Puedes ver la lista completa de pacientes aquí: <a href='/pacientes' class='btn btn-sm btn-link p-0'>Ver Pacientes</a>";
+        } else if (message.contains("hola") || message.contains("سلام")) {
+            response = "¡Hola! Soy tu asistente de la Clínica. ¿En qué puedo ayudarte? Prueba preguntando 'citas hoy' o 'crear cita'.";
         } else {
-            response = "Lo siento, mi base de conocimientos es limitada. Puedes preguntarme sobre 'citas', 'pacientes', 'crear una cita' o simplemente decir 'hola'. ¿Te gustaría saber el resumen de hoy?";
+            var stats = analyticsService.getDashboardData();
+            response = "Actualmente gestionamos " + stats.getTotalAppointments() + " citas en total. ¿Necesitas ayuda con algo específico?";
         }
 
         Map<String, String> res = new HashMap<>();

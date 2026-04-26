@@ -6,34 +6,32 @@
     <style>
         .stat-card {
             border-left: 5px solid;
-            transition: transform 0.2s;
+            transition: all 0.3s ease;
         }
-        .stat-card:hover { transform: scale(1.02); }
-        .chart-container {
-            position: relative;
-            height: 300px;
-            width: 100%;
-        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        .bg-opacity-10 { --bs-bg-opacity: 0.1; }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
-    <!-- Header -->
     <div th:replace="~{layout/fragments :: header}"></div>
 
-    <!-- Main Content -->
     <main class="container my-5 flex-grow-1">
-        <h1 class="h2 mb-4 fw-bold">Análisis de Gestión <span class="badge bg-primary fs-6 fw-normal">En Vivo</span></h1>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2 fw-bold"><span th:text="#{dash.title}">Análisis de Gestión</span> <span class="badge bg-primary fs-6 fw-normal" th:text="#{dash.live}">En Vivo</span></h1>
+            <button class="btn btn-outline-primary btn-sm" onclick="location.reload()"><i class="bi bi-arrow-clockwise"></i> <span th:text="#{dash.update}">Actualizar Datos</span></button>
+        </div>
 
-        <!-- Stats Row -->
+        <!-- 4 Stat Cards from Screenshot 3 -->
         <div class="row g-4 mb-5">
             <div class="col-md-3">
                 <div class="card glass-panel h-100 p-3 stat-card border-primary">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted small text-uppercase">Total Citas</h6>
+                            <h6 class="text-muted small text-uppercase" th:text="#{dash.total_citas}">Total Citas</h6>
                             <h2 id="totalAppointments" class="fw-bold mb-0">--</h2>
                         </div>
-                        <i class="bi bi-calendar-event text-primary fs-1"></i>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle"><i class="bi bi-calendar-event text-primary fs-3"></i></div>
                     </div>
                 </div>
             </div>
@@ -41,10 +39,10 @@
                 <div class="card glass-panel h-100 p-3 stat-card border-success">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted small text-uppercase">Completadas</h6>
+                            <h6 class="text-muted small text-uppercase" th:text="#{dash.completed}">Completadas</h6>
                             <h2 id="completedAppointments" class="fw-bold mb-0">--</h2>
                         </div>
-                        <i class="bi bi-check2-circle text-success fs-1"></i>
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle"><i class="bi bi-check2-circle text-success fs-3"></i></div>
                     </div>
                 </div>
             </div>
@@ -52,10 +50,10 @@
                 <div class="card glass-panel h-100 p-3 stat-card border-warning">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted small text-uppercase">Pendientes</h6>
+                            <h6 class="text-muted small text-uppercase" th:text="#{dash.pending}">Pendientes</h6>
                             <h2 id="pendingAppointments" class="fw-bold mb-0">--</h2>
                         </div>
-                        <i class="bi bi-clock-history text-warning fs-1"></i>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle"><i class="bi bi-clock-history text-warning fs-3"></i></div>
                     </div>
                 </div>
             </div>
@@ -63,51 +61,42 @@
                 <div class="card glass-panel h-100 p-3 stat-card border-info">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted small text-uppercase">Pacientes Totales</h6>
+                            <h6 class="text-muted small text-uppercase" th:text="#{dash.total_patients}">Pacientes Totales</h6>
                             <h2 id="totalPatients" class="fw-bold mb-0">--</h2>
                         </div>
-                        <i class="bi bi-people text-info fs-1"></i>
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle"><i class="bi bi-people text-info fs-3"></i></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Charts Row -->
+        <!-- 2 Charts Row from Screenshot 3 -->
         <div class="row g-4 mb-5">
-            <!-- Line Chart: Trend -->
             <div class="col-lg-8">
                 <div class="card glass-panel p-4 h-100">
-                    <h5 class="fw-bold mb-4">Tendencia de Citas por Día</h5>
-                    <div class="chart-container">
-                        <canvas id="lineChart"></canvas>
-                    </div>
+                    <h5 class="fw-bold mb-4" th:text="#{dash.trend}">Tendencia de Citas por Día</h5>
+                    <div class="chart-container"><canvas id="lineChart"></canvas></div>
                 </div>
             </div>
-            <!-- Pie Chart: Distribution -->
             <div class="col-lg-4">
                 <div class="card glass-panel p-4 h-100">
-                    <h5 class="fw-bold mb-4">Distribución por Estado</h5>
-                    <div class="chart-container">
-                        <canvas id="pieChart"></canvas>
-                    </div>
+                    <h5 class="fw-bold mb-4" th:text="#{dash.distribution}">Distribución por Estado</h5>
+                    <div class="chart-container"><canvas id="pieChart"></canvas></div>
                 </div>
             </div>
         </div>
 
-        <!-- Bar Chart Row -->
+        <!-- 3rd Chart Row -->
         <div class="row g-4">
             <div class="col-12">
                 <div class="card glass-panel p-4">
-                    <h5 class="fw-bold mb-4">Carga de Trabajo por Médico</h5>
-                    <div class="chart-container" style="height: 400px;">
-                        <canvas id="barChart"></canvas>
-                    </div>
+                    <h5 class="fw-bold mb-4" th:text="#{dash.workload}">Carga de Trabajo por Médico</h5>
+                    <div class="chart-container" style="height: 400px;"><canvas id="barChart"></canvas></div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Footer -->
     <div th:replace="~{layout/fragments :: footer}"></div>
 
     <script th:inline="javascript">
@@ -115,73 +104,65 @@
             fetch('/api/analytics/dashboard')
                 .then(response => response.json())
                 .then(data => {
-                    // Update Stat Cards
                     document.getElementById('totalAppointments').innerText = data.totalAppointments;
                     document.getElementById('completedAppointments').innerText = data.completedAppointments;
                     document.getElementById('pendingAppointments').innerText = data.pendingAppointments;
                     document.getElementById('totalPatients').innerText = data.totalPatients;
 
-                    renderLineChart(data.appointmentsPerWeek);
-                    renderPieChart(data.statusDistribution);
-                    renderBarChart(data.appointmentsPerDoctor);
-                });
+                    // Line Chart
+                    new Chart(document.getElementById('lineChart').getContext('2d'), {
+                        type: 'line',
+                        data: {
+                            labels: Object.keys(data.appointmentsPerWeek),
+                            datasets: [{
+                                label: /*[[#{dash.chart_citas}]]*/ 'Citas',
+                                data: Object.values(data.appointmentsPerWeek),
+                                borderColor: '#0d6efd',
+                                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                                fill: true, tension: 0.4
+                            }]
+                        },
+                        options: { 
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1,
+                                        precision: 0
+                                    }
+                                }
+                            }
+                        }
+                    });
 
-            function renderLineChart(perWeek) {
-                const ctx = document.getElementById('lineChart').getContext('2d');
-                new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: Object.keys(perWeek),
-                        datasets: [{
-                            label: 'Citas',
-                            data: Object.values(perWeek),
-                            borderColor: '#0d6efd',
-                            backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                            fill: true,
-                            tension: 0.4,
-                            borderWidth: 3
-                        }]
-                    },
-                    options: { maintainAspectRatio: false, responsive: true }
-                });
-            }
+                    // Pie Chart
+                    new Chart(document.getElementById('pieChart').getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: Object.keys(data.statusDistribution),
+                            datasets: [{
+                                data: Object.values(data.statusDistribution),
+                                backgroundColor: ['#ffc107', '#0d6efd', '#198754', '#dc3545']
+                            }]
+                        },
+                        options: { maintainAspectRatio: false }
+                    });
 
-            function renderPieChart(dist) {
-                const ctx = document.getElementById('pieChart').getContext('2d');
-                new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: Object.keys(dist),
-                        datasets: [{
-                            data: Object.values(dist),
-                            backgroundColor: ['#ffc107', '#0d6efd', '#198754', '#dc3545'],
-                            hoverOffset: 10
-                        }]
-                    },
-                    options: { maintainAspectRatio: false, responsive: true }
+                    // Bar Chart
+                    new Chart(document.getElementById('barChart').getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: Object.keys(data.appointmentsPerDoctor),
+                            datasets: [{
+                                label: /*[[#{dash.chart_num_citas}]]*/ 'Número de Citas',
+                                data: Object.values(data.appointmentsPerDoctor),
+                                backgroundColor: '#198754'
+                            }]
+                        },
+                        options: { indexAxis: 'y', maintainAspectRatio: false }
+                    });
                 });
-            }
-
-            function renderBarChart(perDoc) {
-                const ctx = document.getElementById('barChart').getContext('2d');
-                new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: Object.keys(perDoc),
-                        datasets: [{
-                            label: 'Número de Citas',
-                            data: Object.values(perDoc),
-                            backgroundColor: '#198754',
-                            borderRadius: 10
-                        }]
-                    },
-                    options: { 
-                        maintainAspectRatio: false, 
-                        responsive: true,
-                        indexAxis: 'y'
-                    }
-                });
-            }
         });
     </script>
 </body>

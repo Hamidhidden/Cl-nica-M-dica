@@ -23,7 +23,7 @@ public class Paciente {
     private String apellidos;
 
     @NotBlank(message = "El DNI es obligatorio")
-    @Pattern(regexp = "^([0-9]{8}[TRWAGMYFPDXBNJZSQVHLCKE]|[XYZ][0-9]{7}[TRWAGMYFPDXBNJZSQVHLCKE])$", message = "Formato de DNI/NIE inválido")
+    @Pattern(regexp = "^[A-Z0-9]{5,20}$", message = "Formato de Identificación inválido")
     private String dni;
 
     @Email(message = "Debe ser un email válido")
@@ -36,6 +36,16 @@ public class Paciente {
 
     @Column(columnDefinition = "LONGTEXT")
     private String foto;
+
+    private String username;
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
     @JsonIgnore
     @OneToMany(mappedBy = "paciente", cascade = CascadeType.ALL)

@@ -1,15 +1,23 @@
 package com.proyecto.clinica.controller;
 
 import com.proyecto.clinica.model.Cita;
+import com.proyecto.clinica.model.EstadoCita;
 import com.proyecto.clinica.service.CitaService;
 import com.proyecto.clinica.service.MedicoService;
 import com.proyecto.clinica.service.PacienteService;
+import com.itextpdf.kernel.pdf.*;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.*;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.util.List;
 
 @Controller
 @RequestMapping("/citas")
@@ -69,6 +77,42 @@ public class CitaController {
     @GetMapping("/eliminar/{id}")
     public String eliminarCita(@PathVariable Long id) {
         citaService.deleteById(id);
-        return "redirect:/citas";
+        return "redirect:/citas?success";
+    }
+
+    @GetMapping("/exportar/pdf")
+    public void exportToPdf(HttpServletResponse response) throws IOException {
+        response.setContentType("application/pdf");
+        response.setHeader("Content-Disposition", "attachment; filename=citas_reporte.pdf");
+
+        PdfWriter writer = new PdfWriter(response.getOutputStream());
+        PdfDocument pdf = new PdfDocument(writer);
+        Document document = new Document(pdf);
+
+        document.add(new Paragraph("REPORTE DE CITAS MÉDICAS").setBold().setFontSize(18));
+        document.add(new Paragraph("Clínica Médica - Gestión Integral").setItalic());
+
+        Table table = new Table(4);
+        table.addHeaderCell("ID");
+        table.addHeaderCell("Fecha");
+        table.addHeaderCell("Paciente");
+        table.addHeaderCell("Médico");
+
+        List<Cita> list = citaService.findAll();
+        for (Cita c : list) {
+            table.addCell(c.getId().toString());
+            table.addCell(c.getFechaHora().toString());
+            table.addCell(c.getPaciente().getNombre());
+            table.addCell(c.getMedico().getNombre());
+        }
+        document.add(table);
+        document.close();
+    }
+
+    @PostMapping("/mantenimiento")
+    @ResponseBody
+    public String mantenimiento() {
+        citaService.cancelPastAppointments();
+        return "Mantenimiento ejecutado: citas pasadas canceladas.";
     }
 }

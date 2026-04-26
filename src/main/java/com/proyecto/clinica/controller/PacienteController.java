@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -17,8 +19,8 @@ public class PacienteController {
     private PacienteService pacienteService;
 
     @GetMapping
-    public String listarPacientes(Model model) {
-        model.addAttribute("pacientes", pacienteService.findAll());
+    public String listarPacientes(@PageableDefault(size = 5) Pageable pageable, Model model) {
+        model.addAttribute("pacientes", pacienteService.findAll(pageable));
         return "pacientes/list";
     }
 
@@ -42,9 +44,21 @@ public class PacienteController {
             } catch (java.io.IOException e) {
                 e.printStackTrace();
             }
-        } else if (paciente.getId() != null) {
-            // Keep existing photo if no new one is uploaded
-            pacienteService.findById(paciente.getId()).ifPresent(p -> paciente.setFoto(p.getFoto()));
+        }
+        if (paciente.getId() != null) {
+            pacienteService.findById(paciente.getId()).ifPresent(p -> {
+                if (fotoFile == null || fotoFile.isEmpty()) {
+                    paciente.setFoto(p.getFoto());
+                }
+                paciente.setUsername(p.getUsername());
+            });
+        }
+        
+        if (paciente.getUsername() == null || paciente.getUsername().isEmpty()) {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
+                paciente.setUsername(auth.getName());
+            }
         }
 
         pacienteService.save(paciente);
@@ -54,13 +68,25 @@ public class PacienteController {
     @GetMapping("/editar/{id}")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
         Paciente paciente = pacienteService.findById(id).orElseThrow(() -> new IllegalArgumentException("ID inválido: " + id));
+        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin && !auth.getName().equals(paciente.getUsername())) {
+            return "redirect:/pacientes";
+        }
         model.addAttribute("paciente", paciente);
         return "pacientes/form";
     }
 
     @GetMapping("/eliminar/{id}")
     public String eliminarPaciente(@PathVariable Long id) {
-        pacienteService.deleteById(id);
+        Paciente paciente = pacienteService.findById(id).orElse(null);
+        if (paciente != null) {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            boolean isAdmin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+            if (isAdmin || auth.getName().equals(paciente.getUsername())) {
+                pacienteService.deleteById(id);
+            }
+        }
         return "redirect:/pacientes";
     }
 

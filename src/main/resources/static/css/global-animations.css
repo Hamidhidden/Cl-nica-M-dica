@@ -1,0 +1,95 @@
+/* ==========================================================================
+   GLOBAL ANIMATIONS & MICRO-INTERACTIONS
+   SaaS-style Design (Stripe, Notion, Linear)
+   ========================================================================== */
+
+/* 1. Page Fade-in Transition */
+body {
+    animation: smoothFadeIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes smoothFadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* 2. Global Hardware Acceleration & Transitions */
+a, button, .btn, .card, input, select, textarea, .table tbody tr, .list-group-item, .bi {
+    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    will-change: transform, box-shadow, background-color;
+}
+
+/* 3. Buttons (Lift & Shadow) */
+.btn {
+    transform: translateY(0);
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(13, 110, 253, 0.2); /* Soft primary glow */
+    z-index: 2;
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* 4. Cards (Elegant Elevation) */
+.card {
+    border-radius: 12px;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08) !important;
+    border-color: rgba(13, 110, 253, 0.1);
+}
+
+/* 5. Form Inputs (Focus Glow) */
+.form-control, .form-select {
+    transform: translateY(0);
+}
+
+.form-control:focus, .form-select:focus {
+    transform: translateY(-1px);
+    border-color: rgba(13, 110, 253, 0.7);
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15), 0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* 6. Tables (Row Highlight & Elevation) */
+.table {
+    border-collapse: separate;
+    border-spacing: 0 4px; /* Space for shadow */
+}
+
+.table tbody tr {
+    background-color: #fff;
+    border-radius: 8px;
+}
+
+.table tbody tr td {
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+}
+
+.table tbody tr:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    position: relative;
+    z-index: 10;
+    background-color: #ffffff;
+}
+
+/* 7. List Items (Smooth Hover Background) */
+.list-group-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(4px);
+    border-color: rgba(13, 110, 253, 0.2);
+    color: #0d6efd;
+}
+
+/* 8. Icons (Subtle Lift) */
+.bi:hover {
+    transform: translateY(-2px);
+}

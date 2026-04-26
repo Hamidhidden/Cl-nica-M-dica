@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments :: head('Inicio - Clínica Médica')}"></head>
+<head th:replace="~{layout/fragments :: head(#{idx.head_title})}"></head>
 <body class="d-flex flex-column min-vh-100 bg-light">
     <!-- Header -->
     <div th:replace="~{layout/fragments :: header}"></div>
@@ -12,35 +12,35 @@
                 <div class="mb-4">
                     <i class="bi bi-heart-pulse-fill text-primary display-1"></i>
                 </div>
-                <h1 class="display-5 fw-bold mb-3">Panel de Gestión Integral</h1>
-                <p class="lead text-secondary mb-5">Administra citas, pacientes y especialistas desde un solo lugar.</p>
+                <h1 class="display-5 fw-bold mb-3" th:text="#{idx.title}">Panel de Gestión Integral</h1>
+                <p class="lead text-secondary mb-5" th:text="#{idx.subtitle}">Administra citas, pacientes y especialistas desde un solo lugar.</p>
                 
                 <div class="row g-4 justify-content-center">
                     <div class="col-md-4">
                         <a th:href="@{/pacientes}" class="card h-100 text-decoration-none p-4 d-flex flex-column align-items-center bg-white border-0 shadow-sm">
                             <i class="bi bi-people-fill text-primary display-4 mb-3"></i>
-                            <h3 class="h5 fw-bold text-dark">Pacientes</h3>
-                            <p class="small text-muted mb-0">Gestión de expedientes y datos personales.</p>
+                            <h3 class="h5 fw-bold text-dark" th:text="#{idx.card.pacientes}">Pacientes</h3>
+                            <p class="small text-muted mb-0" th:text="#{idx.card.pacientes_desc}">Gestión de expedientes y datos personales.</p>
                         </a>
                     </div>
                     <div class="col-md-4">
                         <a th:href="@{/medicos}" class="card h-100 text-decoration-none p-4 d-flex flex-column align-items-center bg-white border-0 shadow-sm">
                             <i class="bi bi-person-badge-fill text-success display-4 mb-3"></i>
-                            <h3 class="h5 fw-bold text-dark">Especialistas</h3>
-                            <p class="small text-muted mb-0">Control de cuadro médico y especialidades.</p>
+                            <h3 class="h5 fw-bold text-dark" th:text="#{idx.card.medicos}">Especialistas</h3>
+                            <p class="small text-muted mb-0" th:text="#{idx.card.medicos_desc}">Control de cuadro médico y especialidades.</p>
                         </a>
                     </div>
                     <div class="col-md-4">
                         <a th:href="@{/citas}" class="card h-100 text-decoration-none p-4 d-flex flex-column align-items-center bg-white border-0 shadow-sm">
                             <i class="bi bi-calendar2-check-fill text-warning display-4 mb-3"></i>
-                            <h3 class="h5 fw-bold text-dark">Citas Médicas</h3>
-                            <p class="small text-muted mb-0">Agenda y seguimiento de consultas.</p>
+                            <h3 class="h5 fw-bold text-dark" th:text="#{idx.card.citas}">Citas Médicas</h3>
+                            <p class="small text-muted mb-0" th:text="#{idx.card.citas_desc}">Agenda y seguimiento de consultas.</p>
                         </a>
                     </div>
                 </div>
                 
                 <div class="mt-5 pt-4 border-top">
-                    <p class="text-muted small italic">Sistema de Gestión de Citas Médicas integrativo, diseñado para pacientes y médicos.</p>
+                    <p class="text-muted small italic" th:text="#{idx.footer_note}">Sistema de Gestión de Citas Médicas integrativo, diseñado para pacientes y médicos.</p>
                 </div>
             </article>
         </section>

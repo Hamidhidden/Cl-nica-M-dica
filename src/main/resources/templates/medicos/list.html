@@ -1,78 +1,67 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/fragments :: head('Lista de Médicos - Clínica Médica')}"></head>
+<head th:replace="~{layout/fragments :: head(#{med.head_title})}"></head>
 <body class="d-flex flex-column min-vh-100 bg-light">
-    <!-- Header -->
     <div th:replace="~{layout/fragments :: header}"></div>
-
-    <!-- Main Content -->
     <main class="container my-5 flex-grow-1">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
-            <h1 class="h2 text-success mb-3 mb-md-0"><i class="bi bi-file-medical"></i> Gestión de Médicos</h1>
-            <a th:href="@{/medicos/nuevo}" class="btn btn-success shadow-sm"><i class="bi bi-person-plus-fill"></i> Nuevo Médico</a>
-        </div>
-
-        <section class="card shadow-sm border-0">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle mb-0">
-                        <thead class="table-dark">
-                            <tr>
-                                <th class="ps-4">ID</th>
-                                <th>Nombre</th>
-                                <th>Apellidos</th>
-                                <th>Especialidad</th>
-                                <th>Nº Colegiado</th>
-                                <th class="text-end pe-4">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="medico : ${medicos}">
-                                <td class="ps-4">
-                                    <img th:src="${medico.foto != null ? medico.foto : 'https://ui-avatars.com/api/?name=' + medico.nombre + '+' + medico.apellidos + '&background=random&size=32'}" 
-                                         class="rounded-circle me-2 border" style="width: 32px; height: 32px; object-fit: cover;">
-                                    <span th:text="${medico.id}">1</span>
-                                </td>
-                                <td>
-                                    <a th:href="@{/medicos/dashboard/{id}(id=${medico.id})}" 
-                                       class="hover-interactive hover-interactive-success" 
-                                       data-bs-toggle="tooltip" 
-                                       title="Ver panel de trabajo">
-                                       <span th:text="${medico.nombre}">ANA</span>
-                                    </a>
-                                </td>
-                                <td>
-                                    <a th:href="@{/medicos/dashboard/{id}(id=${medico.id})}" 
-                                       class="hover-interactive hover-interactive-success" 
-                                       data-bs-toggle="tooltip" 
-                                       title="Ver panel de trabajo">
-                                       <span th:text="${medico.apellidos}">DE ARMAS</span>
-                                    </a>
-                                </td>
-                                <td th:text="${medico.especialidad}">Cardiología</td>
-                                <td><span class="badge bg-secondary" th:text="${medico.numeroColegiado}">12345</span></td>
-                                <td class="text-end pe-4">
-                                    <div class="btn-group" role="group">
-                                        <a th:href="@{/medicos/dashboard/{id}(id=${medico.id})}" class="btn btn-sm btn-outline-primary" title="Panel de Trabajo"><i class="bi bi-speedometer2"></i></a>
-                                        <a th:href="@{/medicos/editar/{id}(id=${medico.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
-                                        <a th:href="@{/medicos/eliminar/{id}(id=${medico.id})}" class="btn btn-sm btn-outline-danger" title="Eliminar" onclick="return confirm('¿Estás seguro de eliminar este médico?');"><i class="bi bi-trash"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr th:if="${#lists.isEmpty(medicos)}">
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    <i class="bi bi-journal-medical fs-1 d-block mb-3"></i>
-                                    No hay médicos registrados en el sistema.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+        <!-- Premium Header Section -->
+        <div class="glass-panel p-4 mb-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center border-0 rounded-4 shadow-sm">
+            <div class="d-flex align-items-center mb-3 mb-md-0">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                    <i class="bi bi-person-badge-fill fs-3"></i>
+                </div>
+                <div>
+                    <h1 class="h3 fw-bold mb-0 text-dark" th:text="#{med.title}">Equipo Médico</h1>
+                    <p class="text-muted small mb-0 mt-1" th:text="#{med.subtitle}">Gestiona el personal sanitario y sus especialidades</p>
                 </div>
             </div>
-        </section>
-    </main>
+            <a th:href="@{/medicos/nuevo}" class="btn btn-success text-white btn-lg rounded-pill px-4 shadow-sm fw-medium d-flex align-items-center justify-content-center" sec:authorize="hasAnyRole('ADMIN', 'DOCTOR')">
+                <i class="bi bi-plus-lg me-2 fw-bold"></i><span th:text="#{med.new}">Nuevo Médico</span>
+            </a>
+        </div>
 
-    <!-- Footer -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-white border-bottom">
+                        <tr class="text-secondary small text-uppercase fw-bold">
+                            <th class="ps-4 py-3" th:text="#{med.table.nombre}">Nombre del Especialista</th>
+                            <th th:text="#{med.table.especialidad}">Especialidad</th>
+                            <th th:text="#{med.table.colegiado}">Nº Colegiado</th>
+                            <th class="text-end pe-4" th:text="#{pac.table.acciones}">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="medico : ${medicos}">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-3">
+                                        <img th:src="${medico.foto != null ? medico.foto : 'https://ui-avatars.com/api/?name=' + medico.nombre + '&background=667eea&color=fff'}" 
+                                             class="rounded-circle shadow-sm" style="width: 40px; height: 40px; object-fit: cover;">
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark" th:text="${medico.nombre + ' ' + medico.apellidos}">Dr. Name</div>
+                                        <div class="text-muted small" th:text="'ID: ' + ${medico.numeroColegiado}">email@clinica.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3" 
+                                      th:text="${medico.especialidad}">Dermatología</span>
+                            </td>
+                            <td class="text-secondary" th:text="${medico.numeroColegiado}">DOC-321</td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group shadow-sm rounded-3 overflow-hidden">
+                                    <a th:href="@{/medicos/editar/{id}(id=${medico.id})}" class="btn btn-white btn-sm border" title="Editar" th:if="${#authorization.expression('hasRole(''ADMIN'')') or #authentication.name == medico.username}"><i class="bi bi-pencil-square text-primary"></i></a>
+                                    <a th:href="@{/medicos/eliminar/{id}(id=${medico.id})}" class="btn btn-white btn-sm border" title="Eliminar" th:if="${#authorization.expression('hasRole(''ADMIN'')') or #authentication.name == medico.username}"><i class="bi bi-trash3 text-danger"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
     <div th:replace="~{layout/fragments :: footer}"></div>
 </body>
 </html>

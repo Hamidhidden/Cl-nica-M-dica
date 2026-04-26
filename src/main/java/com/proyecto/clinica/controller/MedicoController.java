@@ -43,8 +43,21 @@ public class MedicoController {
             } catch (java.io.IOException e) {
                 e.printStackTrace();
             }
-        } else if (medico.getId() != null) {
-            medicoService.findById(medico.getId()).ifPresent(m -> medico.setFoto(m.getFoto()));
+        }
+        if (medico.getId() != null) {
+            medicoService.findById(medico.getId()).ifPresent(m -> {
+                if (fotoFile == null || fotoFile.isEmpty()) {
+                    medico.setFoto(m.getFoto());
+                }
+                medico.setUsername(m.getUsername());
+            });
+        }
+        
+        if (medico.getUsername() == null || medico.getUsername().isEmpty()) {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
+                medico.setUsername(auth.getName());
+            }
         }
 
         medicoService.save(medico);
@@ -54,13 +67,25 @@ public class MedicoController {
     @GetMapping("/editar/{id}")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
         Medico medico = medicoService.findById(id).orElseThrow(() -> new IllegalArgumentException("ID inválido: " + id));
+        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin && !auth.getName().equals(medico.getUsername())) {
+            return "redirect:/medicos";
+        }
         model.addAttribute("medico", medico);
         return "medicos/form";
     }
 
     @GetMapping("/eliminar/{id}")
     public String eliminarMedico(@PathVariable Long id) {
-        medicoService.deleteById(id);
+        Medico medico = medicoService.findById(id).orElse(null);
+        if (medico != null) {
+            org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            boolean isAdmin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+            if (isAdmin || auth.getName().equals(medico.getUsername())) {
+                medicoService.deleteById(id);
+            }
+        }
         return "redirect:/medicos";
     }
 

@@ -1,6 +1,16 @@
+-- SCRIPT DE CREACIÓN DE BASE DE DATOS - CLÍNICA MÉDICA
 CREATE DATABASE IF NOT EXISTS clinica_db;
 USE clinica_db;
 
+-- Tabla de Usuarios (Seguridad)
+CREATE TABLE IF NOT EXISTS usuarios (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL
+);
+
+-- Tabla de Pacientes
 CREATE TABLE IF NOT EXISTS paciente (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
@@ -9,18 +19,22 @@ CREATE TABLE IF NOT EXISTS paciente (
     email VARCHAR(255),
     telefono VARCHAR(20),
     notas TEXT,
-    foto LONGTEXT
+    foto LONGTEXT,
+    username VARCHAR(255) -- Para vinculación con seguridad
 );
 
+-- Tabla de Médicos
 CREATE TABLE IF NOT EXISTS medico (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
     apellidos VARCHAR(255) NOT NULL,
     especialidad VARCHAR(255) NOT NULL,
     numero_colegiado VARCHAR(50) NOT NULL,
-    foto LONGTEXT
+    foto LONGTEXT,
+    username VARCHAR(255) -- Para vinculación con seguridad
 );
 
+-- Tabla de Citas
 CREATE TABLE IF NOT EXISTS cita (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     fecha_hora DATETIME NOT NULL,
@@ -28,10 +42,11 @@ CREATE TABLE IF NOT EXISTS cita (
     estado VARCHAR(50) NOT NULL,
     paciente_id BIGINT NOT NULL,
     medico_id BIGINT NOT NULL,
-    FOREIGN KEY (paciente_id) REFERENCES paciente(id),
-    FOREIGN KEY (medico_id) REFERENCES medico(id)
+    FOREIGN KEY (paciente_id) REFERENCES paciente(id) ON DELETE CASCADE,
+    FOREIGN KEY (medico_id) REFERENCES medico(id) ON DELETE CASCADE
 );
 
+-- Tabla de Notificaciones
 CREATE TABLE IF NOT EXISTS notificacion (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     mensaje VARCHAR(500) NOT NULL,
@@ -39,15 +54,6 @@ CREATE TABLE IF NOT EXISTS notificacion (
     leida BOOLEAN DEFAULT FALSE
 );
 
--- Datos iniciales de prueba
-INSERT INTO paciente (nombre, apellidos, dni, email, telefono, notas) VALUES 
-('Hamidreza', 'Kamalvand', 'Z1616839J', 'hamid@example.com', '600123456', 'Paciente con alergia al polen.'),
-('Juana', 'De Dios', 'Z3495317N', 'juana@example.com', '600987654', 'Revision anual pendiente.');
-
-INSERT INTO medico (nombre, apellidos, especialidad, numero_colegiado) VALUES 
-('Doctor', 'Alfa', 'General', 'DOC-001'),
-('Doctor', 'Beta', 'Cardiología', 'DOC-002');
-
-INSERT INTO cita (fecha_hora, motivo, estado, paciente_id, medico_id) VALUES 
-(NOW(), 'Consulta General', 'PENDIENTE', 1, 1),
-(DATE_ADD(NOW(), INTERVAL 1 DAY), 'Revision Cardiaca', 'CONFIRMADA', 2, 2);
+-- Datos iniciales de prueba (Opcional, el sistema los crea vía DataInitializer)
+INSERT INTO usuarios (username, password, role) VALUES 
+('admin', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7u41W3u', 'ROLE_ADMIN'); -- pass: admin123

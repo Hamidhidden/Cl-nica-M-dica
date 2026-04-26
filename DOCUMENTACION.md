@@ -2,6 +2,9 @@
 
 Este proyecto es una aplicación web monolítica desarrollada para la gestión de una clínica médica, cumpliendo con los requisitos del Proyecto Transversal Final de DAW/DAM.
 
+**Alumno:** Hamidreza Kamalvand  
+**Email:** hamidkamalvand12@gmail.com
+
 ## 🚀 Tecnologías Utilizadas
 - **Backend:** Java 17, Spring Boot 3.x, Spring Data JPA, Hibernate Validation.
 - **Frontend:** Thymeleaf, HTML5 Semántico, Bootstrap 5 (Totalmente Responsive).
@@ -94,3 +97,29 @@ erDiagram
         bigint medico_id FK
     }
 ```
+
+### Diagrama de Secuencia (Flujo de Cita)
+```mermaid
+sequenceDiagram
+    participant U as Usuario/Admin
+    participant C as CitaController
+    participant S as CitaService
+    participant R as CitaRepository
+    participant DB as MySQL
+
+    U->>C: POST /citas/guardar
+    activate C
+    C->>S: guardarCita(cita)
+    activate S
+    S->>R: save(cita)
+    activate R
+    R->>DB: INSERT INTO cita...
+    DB-->>R: Confirmación
+    R-->>S: Objeto Cita
+    deactivate R
+    S-->>C: Objeto Guardado
+    deactivate S
+    C-->>U: Redirección /citas (Success)
+    deactivate C
+```
+

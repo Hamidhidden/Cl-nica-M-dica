@@ -77,4 +77,18 @@ public class CitaService {
     public List<Cita> findByMedicoId(Long medicoId) {
         return citaRepository.findByMedicoId(medicoId);
     }
+
+    public List<Cita> findTodayAppointments() {
+        LocalDateTime start = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
+        LocalDateTime end = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59);
+        return citaRepository.findAll().stream()
+                .filter(c -> c.getFechaHora().isAfter(start) && c.getFechaHora().isBefore(end))
+                .toList();
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void cancelPastAppointments() {
+        citaRepository.cancelPastAppointments();
+        notificacionService.create("Procedimiento automático: Se han cancelado las citas pasadas pendientes.", "INFO");
+    }
 }
